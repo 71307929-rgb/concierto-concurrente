@@ -1,69 +1,83 @@
+import java.util.concurrent.BrokenBarrierException;
+import java.util.concurrent.CyclicBarrier;
+
 public class Main {
 
     public static void main(String[] args) {
 
-        // Creamos un sistema con 10 entradas.
-        VentaEntradas venta = new VentaEntradas(10);
+        // [MODIFICADO] Inicia con 6 entradas disponibles
+        VentaEntradas venta = new VentaEntradas(6);
 
-        // Creamos tres compradores.
-        // Todos utilizan el mismo objeto venta.
-        Comprador comprador1 = new Comprador(
-            "Comprador 1", venta
-        );
+        // La acción de la barrera imprime el reporte antes de liberar la fase siguiente.
+        String[] nombresFases = {
+            "FASE 1 (Compras iniciales)",
+            "FASE 2 (Cancelaciones)",
+            "FASE 3 (Segunda compra)"
+        };
+        Comprador[] compradores = new Comprador[3];
+        int[] faseActual = {0};
+        CyclicBarrier barrera = new CyclicBarrier(4, () -> {
+            for (Comprador comprador : compradores) {
+                comprador.imprimirMensajesFase(faseActual[0]);
+            }
+            mostrarEstadoFase(nombresFases[faseActual[0]], venta);
+            faseActual[0]++;
+        });
 
-        Comprador comprador2 = new Comprador(
-            "Comprador 2", venta
-        );
+        // [MODIFICADO] Configuración exacta de compras y devoluciones antes de iniciar
+        // Parámetros: nombre, venta, fase1Compras, fase2Devoluciones, fase3Compras, barrera
+        compradores[0] = new Comprador("Comprador 1", venta, 3, 2, 1, barrera);
+        compradores[1] = new Comprador("Comprador 2", venta, 2, 1, 1, barrera);
+        compradores[2] = new Comprador("Comprador 3", venta, 1, 0, 1, barrera);
 
-        Comprador comprador3 = new Comprador(
-            "Comprador 3", venta
-        );
+        System.out.println("INICIO DE VENTA DE ENTRADAS");
 
-        System.out.println(
-            "INICIO DE VENTA DE ENTRADAS"
-        );
-
-        // Iniciamos los tres hilos.
-        comprador1.start();
-        comprador2.start();
-        comprador3.start();
+        for (Comprador comprador : compradores) {
+            comprador.start();
+        }
 
         try {
+            // Esperar a que terminen las tres fases.
+            barrera.await();
+            barrera.await();
+            barrera.await();
 
-            // Esperamos a que todos finalicen.
-            comprador1.join();
-            comprador2.join();
-            comprador3.join();
+            for (Comprador comprador : compradores) {
+                comprador.join();
+            }
 
-        } catch (InterruptedException e) {
-
+        } catch (InterruptedException | BrokenBarrierException e) {
             Thread.currentThread().interrupt();
             System.out.println("Proceso interrumpido");
             return;
         }
 
-        // Sumamos las compras de los tres hilos.
-        int totalCompras =
-            comprador1.getComprasExitosas()
-            + comprador2.getComprasExitosas()
-            + comprador3.getComprasExitosas();
+        for (Comprador comprador : compradores) {
+            System.out.println(comprador.getName() + " finalizó. Total adquiridas: "
+                    + comprador.getTotalAdquiridas() + " | Conservadas: "
+                    + comprador.getEntradasConservadas());
+        }
 
-        // Mostramos los resultados finales.
-        System.out.println("\nVENTA FINALIZADA");
+        // [MODIFICADO] Resultados finales exigidos en la consigna
+        System.out.println("\n================ RESULTADO FINAL ================");
+        System.out.println("Compras realizadas: " + venta.getComprasRealizadas() + " entradas.");
+        System.out.println("Entradas canceladas: " + venta.getEntradasCanceladas() + " entradas.");
+        System.out.println("Entradas vendidas netas: " + venta.getEntradasVendidas() + " entradas.");
+        System.out.println("Entradas disponibles: " + venta.getEntradasDisponibles() + ".");
 
-        System.out.println(
-            "Entradas vendidas: "
-            + venta.getEntradasVendidas()
-        );
+        // Verificación del límite de 4 entradas por comprador
+        boolean limiteRespetado = true;
+        for (Comprador comprador : compradores) {
+            limiteRespetado &= comprador.getTotalAdquiridas() <= 4;
+        }
+        System.out.println("¿Ningún comprador superó las 4 entradas adquiridas?: " + limiteRespetado);
+    }
 
-        System.out.println(
-            "Entradas disponibles: "
-            + venta.getEntradasDisponibles()
-        );
-
-        System.out.println(
-            "Total registrado por compradores: "
-            + totalCompras
-        );
+    // [AUMENTADO] Método auxiliar para imprimir el estado al finalizar cada fase
+    private static void mostrarEstadoFase(String nombreFase, VentaEntradas venta) {
+        System.out.println("\n--- Fin de " + nombreFase + " ---");
+        System.out.println("Stock disponible: " + venta.getEntradasDisponibles());
+        System.out.println("Ventas netas: " + venta.getEntradasVendidas());
+        System.out.println("-----------------------------------------\n");
     }
 }

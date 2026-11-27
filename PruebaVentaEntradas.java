@@ -10,10 +10,12 @@ public class PruebaVentaEntradas {
 
         if (ventaVacia.comprarEntrada()) {
             throw new AssertionError(
-                    "ERROR: se vendió una entrada sin stock");
+                "ERROR: se vendió una entrada sin stock"
+            );
         }
 
         System.out.println("PRUEBA 1: OK");
+
 
         // PRUEBA 2:
         // Comprobar que no se aceptan stocks negativos.
@@ -28,10 +30,12 @@ public class PruebaVentaEntradas {
 
         if (!errorDetectado) {
             throw new AssertionError(
-                    "ERROR: se permitió un stock negativo");
+                "ERROR: se permitió un stock negativo"
+            );
         }
 
         System.out.println("PRUEBA 2: OK");
+
 
         // PRUEBA 3:
         // Repetimos la simulación 20 veces
@@ -47,8 +51,9 @@ public class PruebaVentaEntradas {
             for (int i = 0; i < compradores.length; i++) {
 
                 compradores[i] = new Comprador(
-                        "Cliente " + (i + 1),
-                        venta);
+                    "Cliente " + (i + 1),
+                    venta
+                );
             }
 
             // Iniciamos todos los compradores.
@@ -69,18 +74,22 @@ public class PruebaVentaEntradas {
             }
 
             // Verificamos las reglas del sistema.
-            if (venta.getEntradasVendidas() != 10
-                    || venta.getEntradasDisponibles() != 0
-                    || totalCompras != 10) {
+            if (
+                venta.getEntradasVendidas() != 10
+                || venta.getEntradasDisponibles() != 0
+                || totalCompras != 10
+            ) {
 
                 throw new AssertionError(
-                        "ERROR en simulación " + intento);
+                    "ERROR en simulación " + intento
+                );
             }
         }
 
         System.out.println("PRUEBA 3: OK");
 
         System.out.println(
-                "\nTODAS LAS PRUEBAS FUERON SUPERADAS");
+            "\nTODAS LAS PRUEBAS FUERON SUPERADAS"
+        );
     }
 }

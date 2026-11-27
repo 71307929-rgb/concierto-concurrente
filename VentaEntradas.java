@@ -7,6 +7,10 @@ public class VentaEntradas {
     // Cantidad de entradas vendidas.
     private int entradasVendidas;
 
+    private int comprasRealizadas;
+    private int entradasCanceladas;
+
+
     // Constructor.
     public VentaEntradas(int cantidad) {
 
@@ -18,6 +22,8 @@ public class VentaEntradas {
 
         this.entradasDisponibles = cantidad;
         this.entradasVendidas = 0;
+        this.comprasRealizadas = 0;
+        this.entradasCanceladas = 0;
     }
 
     // Método sincronizado para comprar una entrada.
@@ -35,17 +41,36 @@ public class VentaEntradas {
 
         // Registramos una venta exitosa.
         entradasVendidas++;
+        comprasRealizadas++;
+        return true;
+    }
+   // [AUMENTADO] Método sincronizado para devolver una entrada
+    public synchronized boolean cancelarCompra() {
+        if (entradasVendidas == 0) {
+            return false;
+        }
+
+        entradasDisponibles++;
+        entradasVendidas--;
+        entradasCanceladas++;
 
         return true;
     }
 
-    // Consulta segura del stock disponible.
     public synchronized int getEntradasDisponibles() {
         return entradasDisponibles;
     }
 
-    // Consulta segura de las entradas vendidas.
     public synchronized int getEntradasVendidas() {
         return entradasVendidas;
+    }
+
+    // [AUMENTADO] Getters para el reporte final
+    public synchronized int getComprasRealizadas() {
+        return comprasRealizadas;
+    }
+
+    public synchronized int getEntradasCanceladas() {
+        return entradasCanceladas;
     }
 }
